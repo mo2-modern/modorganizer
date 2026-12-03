@@ -147,10 +147,25 @@ GameFeatures::GameFeatures(OrganizerCore* core, PluginContainer* plugins)
     });
   }
 
+  // one shared timer, started only when it is not already running, so that a burst
+  // of plugin events ends in a single update
+  //
+  // a QTimer::singleShot() per event queued one update per event instead of one per
+  // interval, and each of those was a precise timer: Windows allows a process 16 of
+  // them, loading the plugins asks for over a hundred at once, and Qt 6.12.1 logs a
+  // warning for every one it has to downgrade
+  //
+  m_updateTimer.setSingleShot(true);
+  m_updateTimer.setTimerType(Qt::CoarseTimer);
+  m_updateTimer.setInterval(UPDATE_QUEUE_TIMER);
+  connect(&m_updateTimer, &QTimer::timeout, this, [this] {
+    updateCurrentFeatures();
+  });
+
   auto updateFeatures = [this] {
-    QTimer::singleShot(UPDATE_QUEUE_TIMER, [this] {
-      updateCurrentFeatures();
-    });
+    if (!m_updateTimer.isActive()) {
+      m_updateTimer.start();
+    }
   };
 
   connect(plugins, &PluginContainer::pluginEnabled, updateFeatures);
