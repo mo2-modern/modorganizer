@@ -53,6 +53,10 @@ class Page
 public:
   Page(CreateInstanceDialog& dlg);
 
+  // pages are owned and deleted through a Page pointer
+  //
+  virtual ~Page() = default;
+
   // whether this page has been filled and is valid; used by the dialog to
   // determine if it can move to the next page
   //
