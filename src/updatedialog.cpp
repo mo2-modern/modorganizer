@@ -39,7 +39,8 @@ UpdateDialog::UpdateDialog(QWidget* parent)
   if (f.open(QFile::ReadOnly)) {
     const QString html = f.readAll();
     if (!html.isEmpty()) {
-      ui->detailsWebView->setHtml(html);
+      // see LootDialog::createUI()
+      ui->detailsWebView->setHtml(html, QUrl("qrc:/"));
     } else {
       log::error("failed to read '{}', {}", path, f.errorString());
     }

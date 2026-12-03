@@ -206,7 +206,9 @@ void LootDialog::createUI()
   if (f.open(QFile::ReadOnly)) {
     const QString html = f.readAll();
     if (!html.isEmpty()) {
-      ui->report->setHtml(html);
+      // the page loads qwebchannel.js from qrc:, which Qt 6.12 only allows for
+      // local pages; without a base url this would be a data: page
+      ui->report->setHtml(html, QUrl("qrc:/"));
     } else {
       log::error("failed to read '{}', {}", path, f.errorString());
     }
