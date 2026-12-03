@@ -44,10 +44,19 @@ MarkdownPage::MarkdownPage(QObject* parent) : QWebEnginePage(parent) {}
 
 bool MarkdownPage::acceptNavigationRequest(const QUrl& url, NavigationType, bool)
 {
-  static const QStringList allowed = {"qrc", "data"};
+  static const QStringList allowed  = {"qrc", "data"};
+  static const QStringList external = {"http", "https", "mailto"};
 
   if (!allowed.contains(url.scheme())) {
-    shell::Open(url);
+    // the text of the page is not written by MO and the shell runs whatever it is
+    // given, so only web and mail links are passed on
+    if (external.contains(url.scheme())) {
+      shell::Open(url);
+    } else {
+      log::warn("not opening '{}', only http, https and mailto links are opened",
+                url.toString());
+    }
+
     return false;
   }
 
