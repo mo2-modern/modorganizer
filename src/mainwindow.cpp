@@ -135,6 +135,7 @@ along with Mod Organizer.  If not, see <http://www.gnu.org/licenses/>.
 #include <QProcess>
 #include <QProgressDialog>
 #include <QPushButton>
+#include <QQuickWidget>
 #include <QRadioButton>
 #include <QRect>
 #include <QResizeEvent>
@@ -269,6 +270,17 @@ MainWindow::MainWindow(Settings& settings, OrganizerCore& organizerCore,
   MOShared::SetThisThreadName("main");
 
   ui->setupUi(this);
+
+  // workaround for QTBUG-137354: the first QWebEngineView or QQuickWidget that
+  // ends up below this window (the LOOT report, the mod info dialog) makes Qt
+  // destroy and recreate the native window to move it from the raster surface
+  // to the Direct3D one, and the whole window disappears for a moment. a
+  // hidden, empty QQuickWidget that exists before the window is created makes
+  // it start on that surface. remove once the Qt bug is fixed
+  auto* rhiAnchor = new QQuickWidget(this);
+  rhiAnchor->resize(0, 0);
+  rhiAnchor->hide();
+
   languageChange(settings.interface().language());
   ui->statusBar->setup(ui, settings);
 
